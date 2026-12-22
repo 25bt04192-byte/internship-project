@@ -4,6 +4,10 @@ Events, registrations, invitations, attendance, certificates and feedback. Flask
 
 ## Run
 
+Windows: install Python, then double-click `start.bat`.
+
+Or by hand:
+
     python -m venv .venv
     .venv\Scripts\activate        # Windows
     source .venv/bin/activate     # Mac / Linux

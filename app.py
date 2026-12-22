@@ -1,7 +1,7 @@
 import os
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 from functools import wraps
 
 import click
@@ -293,6 +293,24 @@ def create_app(database=None):
                ON CONFLICT(email) DO UPDATE SET role='admin', password=excluded.password""",
             name, email.strip().lower(), generate_password_hash(password))
         click.echo("Admin ready.")
+
+    @app.cli.command("setup")
+    @click.pass_context
+    def setup(ctx):
+        """Add sample events and create the first admin, only if missing."""
+        if not one("SELECT 1 FROM events"):
+            for days, title, venue, seats in ((7, "Tech Fest", "Main Auditorium", 200),
+                                              (14, "Coding Hackathon", "Computer Lab 1", 60),
+                                              (21, "Career Guidance Seminar", "Seminar Hall", 100)):
+                start = (datetime.now() + timedelta(days=days)).replace(hour=10, minute=0)
+                run("INSERT INTO events(title,description,venue,starts_at,capacity) VALUES(?,?,?,?,?)",
+                    title, "Sample event. Edit or delete it.", venue,
+                    start.isoformat(timespec="minutes"), seats)
+        if not one("SELECT 1 FROM users WHERE role='admin'"):
+            click.echo("Create your admin account (password of 8+ characters, hidden while typing).")
+            ctx.invoke(create_admin, **{k: click.prompt(k.title(), hide_input=k == "password",
+                                        confirmation_prompt=k == "password")
+                                        for k in ("name", "email", "password")})
 
     return app
 
