@@ -2,6 +2,10 @@
 
 Events, registrations, invitations, attendance, certificates and feedback. Flask + SQLite.
 
+## Simple HTML version
+
+Double-click `index.html`. Data stays in that browser and the login is for demo only.
+
 ## Run
 
 Windows: install Python, then double-click `start.bat`.

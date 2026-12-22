@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>University Events</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#1c2333;line-height:1.5}
+nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:14px 24px;background:#1f3a8a;color:#fff}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #dde2ee;border-radius:10px;padding:16px;margin:14px 0}
+label{display:block;margin-bottom:12px}
+input,textarea,select{display:block;width:100%;padding:8px;margin-top:4px;border:1px solid #c5ccdd;border-radius:6px;font:inherit}
+.check input{display:inline;width:auto}
+button{background:#1f3a8a;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:2px}
+nav button{background:#fff;color:#1f3a8a}
+button.danger{background:#b42318}
+.certificate{background:#fff;border:8px double #1f3a8a;text-align:center;padding:40px 20px}
+@media print{nav,.noprint{display:none}}
+</style>
+</head>
+<body>
+<nav><strong>University Events</strong><span id="who"></span></nav>
+<main id="app"></main>
+<script>
+const KEY = "uniEvents";
+const day = n => { const d = new Date(Date.now() + n * 864e5); d.setHours(10, 0, 0, 0);
+  return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+let data = { user: null, events: [
+  ["Tech Fest", "Main Auditorium", 200, 7], ["Coding Hackathon", "Computer Lab 1", 60, 14],
+  ["Career Guidance Seminar", "Seminar Hall", 100, 21]
+].map(([title, venue, capacity, n], i) => ({ id: i + 1, title, venue, capacity, date: day(n), people: {}, invited: [] })) };
+try { data = JSON.parse(localStorage.getItem(KEY)) || data; } catch (e) {}
+
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const when = s => new Date(s).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+const find = id => data.events.find(e => e.id === id);
+const admin = () => data.user?.role === "admin";
+let view = ["home"];
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+function go(...v) { view = v; render(); }
+
+function render() {
+  const u = data.user;
+  document.getElementById("who").innerHTML = u
+    ? `${esc(u.name)} (${u.role}) <button onclick="go('home')">Home</button><button onclick="logout()">Log out</button>` : "";
+  if (!u) return loginPage();
+  if (view[0] === "event" && find(view[1])) return eventPage(find(view[1]));
+  if (view[0] === "cert") return certPage(find(view[1]));
+  if (view[0] === "form") return formPage(find(view[1]));
+  const invites = data.events.filter(e => e.invited.includes(u.email));
+  app.innerHTML = (invites.length ? `<div class="card"><b>You are invited to:</b> ${invites.map(e => esc(e.title)).join(", ")}</div>` : "")
+    + `<h1>Events</h1>` + (admin() ? `<button onclick="go('form')">New event</button>` : "")
+    + data.events.map(e => `<div class="card"><h3>${esc(e.title)}</h3>
+      <p>${when(e.date)} · ${esc(e.venue)} · ${Object.keys(e.people).length}/${e.capacity} seats filled</p>
+      <button onclick="go('event',${e.id})">Open</button></div>`).join("");
+}
+
+function loginPage() {
+  app.innerHTML = `<h1>Log in</h1><form class="card" onsubmit="login(event)">
+    <label>Name <input name="name" required></label>
+    <label>Email <input name="email" type="email" required></label>
+    <label>Log in as <select name="role"><option value="student">Student</option><option value="admin">Admin</option></select></label>
+    <button>Continue</button><p>Demo login: no password is checked.</p></form>`;
+}
+function login(ev) {
+  ev.preventDefault();
+  const f = Object.fromEntries(new FormData(ev.target));
+  data.user = { name: f.name.trim(), email: f.email.trim().toLowerCase(), role: f.role };
+  save(); go("home");
+}
+function logout() { data.user = null; save(); go("home"); }
+
+function eventPage(e) {
+  const me = e.people[data.user.email];
+  const full = Object.keys(e.people).length >= e.capacity;
+  const started = new Date(e.date) <= new Date();
+  let html = `<h1>${esc(e.title)}</h1><p>${when(e.date)} · ${esc(e.venue)}</p>`;
+  if (!admin()) {
+    html += me ? `<p><b>You are registered.</b></p>`
+      : started ? `<p>Registration is closed.</p>`
+      : full ? `<p>This event is full.</p>`
+      : `<button onclick="join(${e.id})">Register</button>`;
+    if (me?.attended) html += `<button onclick="go('cert',${e.id})">View certificate</button>
+      <form class="card" onsubmit="feedback(event,${e.id})">
+      <label>Rating <select name="rating">${[5,4,3,2,1].map(n => `<option ${me.rating == n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>Comment <textarea name="comment">${esc(me.comment)}</textarea></label><button>Save feedback</button></form>`;
+  } else {
+    const people = Object.entries(e.people);
+    html += `<button onclick="go('form',${e.id})">Edit</button><button class="danger" onclick="remove(${e.id})">Delete</button>
+    <form class="card" onsubmit="invite(event,${e.id})"><label>Invite by email <input name="email" type="email" required></label>
+      <button>Invite</button><p>Invited: ${e.invited.map(esc).join(", ") || "nobody yet"}</p></form>
+    <div class="card"><h3>Attendance</h3>${people.map(([mail, p], i) => `<label class="check">
+      <input type="checkbox" ${p.attended ? "checked" : ""} onchange="attend(${e.id},${i},this.checked)"> ${esc(p.name)} (${esc(mail)})</label>`).join("") || "No registrations yet."}</div>
+    <div class="card"><h3>Feedback</h3>${people.filter(([, p]) => p.rating).map(([, p]) => `<p>${esc(p.name)}: ${esc(p.rating)}/5 ${esc(p.comment)}</p>`).join("") || "None yet."}</div>`;
+  }
+  app.innerHTML = html;
+}
+
+function join(id) {
+  const e = find(id);
+  if (Object.keys(e.people).length < e.capacity) e.people[data.user.email] = { name: data.user.name };
+  save(); render();
+}
+function attend(id, i, here) { Object.values(find(id).people)[i].attended = here; save(); }
+function invite(ev, id) {
+  ev.preventDefault();
+  const mail = new FormData(ev.target).get("email").trim().toLowerCase();
+  if (!find(id).invited.includes(mail)) find(id).invited.push(mail);
+  save(); render();
+}
+function feedback(ev, id) {
+  ev.preventDefault();
+  Object.assign(find(id).people[data.user.email], Object.fromEntries(new FormData(ev.target)));
+  save(); alert("Thanks for your feedback.");
+}
+function remove(id) {
+  if (confirm("Delete this event?")) { data.events = data.events.filter(e => e.id !== id); save(); go("home"); }
+}
+
+function formPage(e) {
+  app.innerHTML = `<h1>${e ? "Edit" : "New"} event</h1><form class="card" onsubmit="saveEvent(event,${e ? e.id : 0})">
+    <label>Title <input name="title" required value="${esc(e?.title)}"></label>
+    <label>Venue <input name="venue" required value="${esc(e?.venue)}"></label>
+    <label>Date and time <input name="date" type="datetime-local" required value="${esc(e?.date)}"></label>
+    <label>Capacity <input name="capacity" type="number" min="1" required value="${e?.capacity || 50}"></label>
+    <button>Save</button></form>`;
+}
+function saveEvent(ev, id) {
+  ev.preventDefault();
+  const f = Object.fromEntries(new FormData(ev.target));
+  f.capacity = Number(f.capacity);
+  if (id) Object.assign(find(id), f);
+  else data.events.push({ ...f, id: Date.now(), people: {}, invited: [] });
+  save(); go("home");
+}
+
+function certPage(e) {
+  app.innerHTML = `<div class="certificate"><h1>Certificate of Participation</h1><p>This certifies that</p>
+    <h2>${esc(data.user.name)}</h2><p>attended <b>${esc(e.title)}</b><br>at ${esc(e.venue)} on ${when(e.date)}.</p></div>
+    <button class="noprint" onclick="window.print()">Print or save as PDF</button>`;
+}
+render();
+</script>
+</body>
+</html>
