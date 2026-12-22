@@ -3,34 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>University Events</title>
+<title>GSFC University Events (student project)</title>
 <style>
+:root{--navy:#0b1f4d;--blue:#2748c9;--gold:#f2b632;--bg:#f3f5fc;--ink:#17213d;--mute:#66708c}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#1c2333;line-height:1.5}
-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:14px 24px;background:#1f3a8a;color:#fff}
-main{max-width:760px;margin:0 auto;padding:16px}
-.card{background:#fff;border:1px solid #dde2ee;border-radius:10px;padding:16px;margin:14px 0}
-label{display:block;margin-bottom:12px}
-input,textarea,select{display:block;width:100%;padding:8px;margin-top:4px;border:1px solid #c5ccdd;border-radius:6px;font:inherit}
-.check input{display:inline;width:auto}
-button{background:#1f3a8a;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:2px}
-nav button{background:#fff;color:#1f3a8a}
-button.danger{background:#b42318}
-.certificate{background:#fff;border:8px double #1f3a8a;text-align:center;padding:40px 20px}
-@media print{nav,.noprint{display:none}}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 24px;background:var(--navy);color:#fff;border-bottom:3px solid var(--gold)}
+nav strong{font-size:1.15rem}nav small{display:block;font-weight:400;opacity:.75;font-size:.75rem}
+main{max-width:1040px;margin:0 auto;padding:20px 16px}
+h1,h2,h3{line-height:1.25}h3{margin:6px 0}
+.hero{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:18px;padding:36px 28px}
+.hero h1{margin:0 0 8px;font-size:clamp(1.6rem,5vw,2.5rem)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.stat,.card,.event{background:#fff;border-radius:14px;box-shadow:0 4px 18px #0b1f4d14}
+.stat{padding:14px 18px}.stat b{display:block;font-size:1.8rem;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.event{overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}.event:hover{transform:translateY(-4px)}
+.band{height:96px;padding:14px 18px;color:#fff;font-weight:700;display:flex;align-items:flex-end;background:linear-gradient(135deg,#2748c9,#6a3fd1)}
+.Technical{background:linear-gradient(135deg,#0d7a8a,#2748c9)}.Cultural{background:linear-gradient(135deg,#c2366b,#e8792b)}.Career{background:linear-gradient(135deg,#17734a,#0d7a8a)}
+.body{padding:14px 18px;flex:1;display:flex;flex-direction:column}.body p{color:var(--mute);margin:4px 0}
+.bar{height:7px;background:#e5e9f5;border-radius:9px;margin:10px 0}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.body button{margin-top:auto}
+.card{padding:20px;margin:16px 0}.narrow{max-width:440px;margin:16px auto}
+label{display:block;margin-bottom:12px;font-weight:600}
+input,textarea,select{display:block;width:100%;padding:10px;margin-top:4px;border:1px solid #c9d0e4;border-radius:8px;font:inherit;background:#fff}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}.tools input{flex:1;min-width:200px;margin:0}
+.check input{display:inline;width:auto;margin-right:6px}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600;margin:2px}
+nav button{background:transparent;border:1px solid #ffffff66}
+button.alt{background:var(--gold);color:var(--navy)}button.danger{background:#b42318}
+.certificate{background:#fffdf6;border:10px solid var(--navy);outline:3px solid var(--gold);outline-offset:-18px;text-align:center;padding:52px 24px;font-family:Georgia,serif}
+.certificate h2{font-size:2.2rem;color:var(--blue);border-bottom:2px solid var(--gold);display:inline-block;padding:0 30px}
+.sign{display:flex;justify-content:space-around;margin-top:56px}.sign span{border-top:1px solid var(--ink);padding:4px 20px}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px}
+@media print{nav,footer,.noprint{display:none}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
-<nav><strong>University Events</strong><span id="who"></span></nav>
+<nav><strong>GSFC University Events<small>Vadodara · Student project</small></strong><span id="who"></span></nav>
 <main id="app"></main>
+<footer>University Event Management System · Student project, not an official GSFC University website · Sample data for demonstration</footer>
 <script>
-const KEY = "uniEvents";
+const KEY = "gsfcEventsDemo";
 const day = n => { const d = new Date(Date.now() + n * 864e5); d.setHours(10, 0, 0, 0);
   return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
+const sample = n => Object.fromEntries(Array.from({ length: n }, (_, i) => [`student${i + 1}@example.com`, { name: `Sample Student ${i + 1}` }]));
 let data = { user: null, events: [
-  ["Tech Fest", "Main Auditorium", 200, 7], ["Coding Hackathon", "Computer Lab 1", 60, 14],
-  ["Career Guidance Seminar", "Seminar Hall", 100, 21]
-].map(([title, venue, capacity, n], i) => ({ id: i + 1, title, venue, capacity, date: day(n), people: {}, invited: [] })) };
+  ["Tarang Annual Fest", "Cultural", "University Campus", 300, 21, 46, "Cultural, technical and sports fest with performances and competitions."],
+  ["Code Sprint Hackathon", "Technical", "Computer Lab", 60, 7, 38, "Build a working solution in teams and present it to the judges."],
+  ["Startup and Innovation Talk", "Career", "Seminar Hall", 120, 12, 52, "Founders share how to turn a project idea into a startup."],
+  ["AI and Robotics Workshop", "Technical", "Innovation Lab", 40, 16, 27, "Hands-on session on AI tools and basic robotics."]
+].map(([title, category, venue, capacity, n, filled, about], i) =>
+  ({ id: i + 1, title, category, venue, capacity, about, date: day(n), people: sample(filled), invited: [] })) };
 try { data = JSON.parse(localStorage.getItem(KEY)) || data; } catch (e) {}
 
 const app = document.getElementById("app");
@@ -41,7 +65,7 @@ const admin = () => data.user?.role === "admin";
 let view = ["home"];
 
 function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
-function go(...v) { view = v; render(); }
+function go(...v) { view = v; render(); scrollTo(0, 0); }
 
 function render() {
   const u = data.user;
@@ -52,19 +76,31 @@ function render() {
   if (view[0] === "cert") return certPage(find(view[1]));
   if (view[0] === "form") return formPage(find(view[1]));
   const invites = data.events.filter(e => e.invited.includes(u.email));
-  app.innerHTML = (invites.length ? `<div class="card"><b>You are invited to:</b> ${invites.map(e => esc(e.title)).join(", ")}</div>` : "")
-    + `<h1>Events</h1>` + (admin() ? `<button onclick="go('form')">New event</button>` : "")
-    + data.events.map(e => `<div class="card"><h3>${esc(e.title)}</h3>
-      <p>${when(e.date)} · ${esc(e.venue)} · ${Object.keys(e.people).length}/${e.capacity} seats filled</p>
-      <button onclick="go('event',${e.id})">Open</button></div>`).join("");
+  const total = data.events.reduce((t, e) => t + Object.keys(e.people).length, 0);
+  app.innerHTML = `<section class="hero"><h1>Discover. Register. Participate.</h1>
+      <div>Welcome, ${esc(u.name)}. All campus events, attendance and certificates in one place.</div></section>
+    <div class="stats"><div class="stat"><b>${data.events.length}</b>Events</div><div class="stat"><b>${total}</b>Registrations</div>
+      <div class="stat"><b>${data.events.filter(e => e.people[u.email]).length}</b>My events</div><div class="stat"><b>${invites.length}</b>My invitations</div></div>
+    ${invites.length ? `<div class="card">📩 <b>You are invited to:</b> ${invites.map(e => esc(e.title)).join(", ")}</div>` : ""}
+    <div class="tools"><input placeholder="Search events" aria-label="Search events" oninput="filter(this.value)">
+      ${admin() ? `<button class="alt" onclick="go('form')">+ New event</button>` : ""}</div>
+    <div class="grid">${data.events.map(e => { const n = Object.keys(e.people).length; return `<article class="event" data-text="${esc((e.title + " " + e.category + " " + e.venue).toLowerCase())}">
+      <div class="band ${esc(e.category)}">${esc(e.category)}</div><div class="body"><h3>${esc(e.title)}</h3>
+      <p>📅 ${when(e.date)}</p><p>📍 ${esc(e.venue)}</p><div class="bar"><i style="width:${Math.min(100, n / e.capacity * 100)}%"></i></div>
+      <p>${n} of ${e.capacity} seats filled</p><button onclick="go('event',${e.id})">View details</button></div></article>`; }).join("")}</div>`;
+}
+function filter(q) {
+  document.querySelectorAll(".event").forEach(c => c.style.display = c.dataset.text.includes(q.toLowerCase()) ? "" : "none");
 }
 
 function loginPage() {
-  app.innerHTML = `<h1>Log in</h1><form class="card" onsubmit="login(event)">
+  app.innerHTML = `<section class="hero"><h1>GSFC University Event Management</h1>
+      <div>Events, registrations, invitations, attendance, certificates and feedback.</div></section>
+    <form class="card narrow" onsubmit="login(event)"><h2>Sign in</h2>
     <label>Name <input name="name" required></label>
     <label>Email <input name="email" type="email" required></label>
-    <label>Log in as <select name="role"><option value="student">Student</option><option value="admin">Admin</option></select></label>
-    <button>Continue</button><p>Demo login: no password is checked.</p></form>`;
+    <label>Sign in as <select name="role"><option value="student">Student</option><option value="admin">Admin</option></select></label>
+    <button>Continue</button><p>Demo sign in: no password is needed.</p></form>`;
 }
 function login(ev) {
   ev.preventDefault();
@@ -78,7 +114,7 @@ function eventPage(e) {
   const me = e.people[data.user.email];
   const full = Object.keys(e.people).length >= e.capacity;
   const started = new Date(e.date) <= new Date();
-  let html = `<h1>${esc(e.title)}</h1><p>${when(e.date)} · ${esc(e.venue)}</p>`;
+  let html = `<section class="hero"><h1>${esc(e.title)}</h1><div>📅 ${when(e.date)} · 📍 ${esc(e.venue)}</div></section><p>${esc(e.about)}</p>`;
   if (!admin()) {
     html += me ? `<p><b>You are registered.</b></p>`
       : started ? `<p>Registration is closed.</p>`
@@ -124,6 +160,8 @@ function remove(id) {
 function formPage(e) {
   app.innerHTML = `<h1>${e ? "Edit" : "New"} event</h1><form class="card" onsubmit="saveEvent(event,${e ? e.id : 0})">
     <label>Title <input name="title" required value="${esc(e?.title)}"></label>
+    <label>Category <select name="category">${["Technical","Cultural","Career"].map(c => `<option ${e?.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></label>
+    <label>Description <textarea name="about" required>${esc(e?.about)}</textarea></label>
     <label>Venue <input name="venue" required value="${esc(e?.venue)}"></label>
     <label>Date and time <input name="date" type="datetime-local" required value="${esc(e?.date)}"></label>
     <label>Capacity <input name="capacity" type="number" min="1" required value="${e?.capacity || 50}"></label>
@@ -139,8 +177,9 @@ function saveEvent(ev, id) {
 }
 
 function certPage(e) {
-  app.innerHTML = `<div class="certificate"><h1>Certificate of Participation</h1><p>This certifies that</p>
-    <h2>${esc(data.user.name)}</h2><p>attended <b>${esc(e.title)}</b><br>at ${esc(e.venue)} on ${when(e.date)}.</p></div>
+  app.innerHTML = `<div class="certificate"><div><b>GSFC UNIVERSITY</b> · Vadodara</div><h1>Certificate of Participation</h1><p>This certifies that</p>
+    <h2>${esc(data.user.name)}</h2><p>attended <b>${esc(e.title)}</b><br>at ${esc(e.venue)} on ${when(e.date)}.</p>
+    <div class="sign"><span>Event Coordinator</span><span>Faculty In-charge</span></div><p><small>Student project demo certificate</small></p></div>
     <button class="noprint" onclick="window.print()">Print or save as PDF</button>`;
 }
 render();
