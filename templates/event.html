@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+{% set token %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endset %}
+<h1>{{ event.title }}</h1>
+<p>{{ event.starts_at|when }} · {{ event.venue }} · {{ taken }}/{{ event.capacity }} seats filled</p>
+<p>{{ event.description }}</p>
+
+{% if reg %}
+  <p><strong>You are registered.</strong>
+  {% if reg.certificate_code %}<a href="{{ url_for('certificate', code=reg.certificate_code) }}">View certificate</a>{% endif %}</p>
+{% elif started %}<p>Registration is closed.</p>
+{% elif taken >= event.capacity %}<p>This event is full.</p>
+{% else %}
+  <form method="post" action="{{ url_for('join', event_id=event.id) }}">{{ token }}<button>Register</button></form>
+{% endif %}
+
+{% if reg and reg.attended %}
+<form method="post" class="card" action="{{ url_for('give_feedback', event_id=event.id) }}">{{ token }}
+  <h2>Feedback</h2>
+  <label>Rating <select name="rating">{% for n in [5,4,3,2,1] %}<option {% if feedback and feedback.rating == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  <label>Comment <textarea name="comment">{{ feedback.comment if feedback else '' }}</textarea></label>
+  <button>Submit</button>
+</form>
+{% endif %}
+
+{% if user and user.role == 'admin' %}
+<h2>Manage</h2>
+<p><a href="{{ url_for('edit_event', event_id=event.id) }}">Edit event</a></p>
+
+<form method="post" class="card" action="{{ url_for('invite', event_id=event.id) }}">{{ token }}
+  <label>Invite by email (separate with spaces or commas) <textarea name="emails" required></textarea></label>
+  <button>Invite</button>
+  <p>Invited: {{ invites|map(attribute='email')|join(', ') or 'nobody yet' }}</p>
+</form>
+
+<form method="post" class="card" action="{{ url_for('attendance', event_id=event.id) }}">{{ token }}
+  <h3>Attendance</h3>
+  {% for a in attendees %}
+    <label class="check"><input type="checkbox" name="present" value="{{ a.id }}" {% if a.attended %}checked{% endif %}> {{ a.name }} ({{ a.email }})</label>
+  {% else %}<p>No registrations yet.</p>{% endfor %}
+  <button>Save attendance</button>
+</form>
+
+<h3>Feedback received</h3>
+<ul>{% for f in reviews %}<li>{{ f.name }}: {{ f.rating }}/5 {{ f.comment }}</li>{% else %}<li>None yet.</li>{% endfor %}</ul>
+
+<form method="post" action="{{ url_for('delete_event', event_id=event.id) }}" onsubmit="return confirm('Delete this event and all its data?')">{{ token }}<button class="danger">Delete event</button></form>
+{% endif %}
+{% endblock %}

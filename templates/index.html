@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+{% if invites %}
+<h2>You are invited</h2>
+<ul>{% for e in invites %}<li><a href="{{ url_for('event', event_id=e.id) }}">{{ e.title }}</a> on {{ e.starts_at|when }}</li>{% endfor %}</ul>
+{% endif %}
+{% if mine %}
+<h2>My registrations</h2>
+<ul>{% for e in mine %}<li><a href="{{ url_for('event', event_id=e.id) }}">{{ e.title }}</a>
+  {% if e.certificate_code %} · <a href="{{ url_for('certificate', code=e.certificate_code) }}">Certificate</a>{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+<h1>Events</h1>
+{% for e in events %}
+<article class="card">
+  <h3><a href="{{ url_for('event', event_id=e.id) }}">{{ e.title }}</a></h3>
+  <p>{{ e.starts_at|when }} · {{ e.venue }} · {{ e.taken }}/{{ e.capacity }} seats filled</p>
+</article>
+{% else %}
+<p>No events yet.</p>
+{% endfor %}
+{% endblock %}

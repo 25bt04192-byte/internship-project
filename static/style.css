@@ -1,0 +1,17 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f6fb;color:#1c2333;line-height:1.5}
+nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 24px;background:#1f3a8a;color:#fff}
+nav a{color:#fff;margin-right:12px}.brand{font-weight:700;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+a{color:#1f3a8a}
+.card{background:#fff;border:1px solid #dde2ee;border-radius:10px;padding:16px;margin:14px 0}
+label{display:block;margin-bottom:12px}
+input,textarea,select{display:block;width:100%;padding:8px;margin-top:4px;border:1px solid #c5ccdd;border-radius:6px;font:inherit}
+.check input{display:inline;width:auto}
+button{background:#1f3a8a;color:#fff;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;font:inherit}
+nav button{background:#fff;color:#1f3a8a;padding:2px 10px}
+button.danger{background:#b42318}
+.inline{display:inline}
+.flash{background:#fff4ce;padding:10px 14px;border-radius:8px}
+.certificate{background:#fff;border:8px double #1f3a8a;text-align:center;padding:40px 20px;margin-bottom:16px}
+@media print{nav,.noprint,.flash{display:none}body{background:#fff}}

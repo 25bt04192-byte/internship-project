@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="certificate">
+  <h1>Certificate of Participation</h1>
+  <p>This certifies that</p>
+  <h2>{{ cert.name }}</h2>
+  <p>attended <strong>{{ cert.title }}</strong><br>held at {{ cert.venue }} on {{ cert.starts_at|when }}.</p>
+  <small>Verification code: {{ cert.code }}</small>
+</section>
+<button class="noprint" onclick="window.print()">Print or save as PDF</button>
+{% endblock %}
