@@ -37,10 +37,18 @@ button.alt{background:var(--gold);color:var(--navy)}button.danger{background:#b4
 .sign{display:flex;justify-content:space-around;margin-top:56px}.sign span{border-top:1px solid var(--ink);padding:4px 20px}
 footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px}
 @media print{nav,footer,.noprint{display:none}body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.menu{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;background:#fff;border-bottom:1px solid #dde2ee;padding:6px}
+.menu button{background:none;color:var(--navy)}.menu button:hover{background:var(--bg)}
+.notice{background:var(--gold);color:var(--navy);text-align:center;font-weight:600;padding:7px 12px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:28px}.info .card{margin:0}
+footer{background:var(--navy);color:#cdd5ee;margin-top:32px}
+@media print{.menu,.notice{display:none}}
 </style>
 </head>
 <body>
 <nav><strong>GSFC University Events<small>Vadodara · Student project</small></strong><span id="who"></span></nav>
+<div class="menu noprint"><button onclick="section('top')">Home</button><button onclick="section('events')">Events</button><button onclick="section('about')">About</button><button onclick="section('help')">Help</button></div>
+<div class="notice noprint">📢 Registrations are open for upcoming campus events</div>
 <main id="app"></main>
 <footer>University Event Management System · Student project, not an official GSFC University website · Sample data for demonstration</footer>
 <script>
@@ -67,6 +75,12 @@ let view = ["home"];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
 function go(...v) { view = v; render(); scrollTo(0, 0); }
 
+function section(id) {
+  if (!data.user) return;
+  go("home");
+  if (id !== "top") document.getElementById(id).scrollIntoView({ block: "center" });
+}
+
 function render() {
   const u = data.user;
   document.getElementById("who").innerHTML = u
@@ -82,12 +96,14 @@ function render() {
     <div class="stats"><div class="stat"><b>${data.events.length}</b>Events</div><div class="stat"><b>${total}</b>Registrations</div>
       <div class="stat"><b>${data.events.filter(e => e.people[u.email]).length}</b>My events</div><div class="stat"><b>${invites.length}</b>My invitations</div></div>
     ${invites.length ? `<div class="card">📩 <b>You are invited to:</b> ${invites.map(e => esc(e.title)).join(", ")}</div>` : ""}
-    <div class="tools"><input placeholder="Search events" aria-label="Search events" oninput="filter(this.value)">
+    <h2 id="events">Upcoming events</h2><div class="tools"><input placeholder="Search events" aria-label="Search events" oninput="filter(this.value)">
       ${admin() ? `<button class="alt" onclick="go('form')">+ New event</button>` : ""}</div>
     <div class="grid">${data.events.map(e => { const n = Object.keys(e.people).length; return `<article class="event" data-text="${esc((e.title + " " + e.category + " " + e.venue).toLowerCase())}">
       <div class="band ${esc(e.category)}">${esc(e.category)}</div><div class="body"><h3>${esc(e.title)}</h3>
       <p>📅 ${when(e.date)}</p><p>📍 ${esc(e.venue)}</p><div class="bar"><i style="width:${Math.min(100, n / e.capacity * 100)}%"></i></div>
-      <p>${n} of ${e.capacity} seats filled</p><button onclick="go('event',${e.id})">View details</button></div></article>`; }).join("")}</div>`;
+      <p>${n} of ${e.capacity} seats filled</p><button onclick="go('event',${e.id})">View details</button></div></article>`; }).join("")}</div>
+    <div class="info"><div class="card" id="about"><h3>About this portal</h3><p>One place to manage university events: registrations, invitations, attendance, certificates and feedback.</p></div>
+      <div class="card" id="help"><h3>How it works</h3><p>1. Register for an event.<br>2. Attend and get your attendance marked.<br>3. Download your certificate and give feedback.</p></div></div>`;
 }
 function filter(q) {
   document.querySelectorAll(".event").forEach(c => c.style.display = c.dataset.text.includes(q.toLowerCase()) ? "" : "none");
